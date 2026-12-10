@@ -1,5 +1,40 @@
 # Changelog
 
+## roxygen2md 1.0.1.9041
+
+### Chore
+
+- Auto-update from GitHub Actions.
+
+  Run: <https://github.com/r-lib/roxygen2md/actions/runs/46986777262>
+
+## roxygen2md 1.0.1.9040
+
+### Chore
+
+- Auto-update from GitHub Actions.
+
+  Run: <https://github.com/r-lib/roxygen2md/actions/runs/38032688028>
+
+## roxygen2md 1.0.1.9039
+
+### Chore
+
+- Auto-update from GitHub Actions.
+
+  Run: <https://github.com/r-lib/roxygen2md/actions/runs/36387626437>
+
+## roxygen2md 1.0.1.9038
+
+### Continuous integration
+
+- Run coverage checks after pkgdown push.
+
+### Uncategorized
+
+- Feat(ci): Render `README.md` and `index.md` in CI
+  (cynkra/cynkratemplate#118).
+
 ## roxygen2md 1.0.1.9037
 
 ### Documentation
