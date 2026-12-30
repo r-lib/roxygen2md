@@ -75,7 +75,7 @@ add_roxygen_field <- function() {
     desc::desc_set("Roxygen" = roxygen_field_new)
     ui_done("Updated {ui_path('DESCRIPTION')}")
   } else {
-    ui_todo("Update the {ui_value('Roxygen')} field in {ui_path('DESCRIPTION')} to include {ui_code(roxygen_field_new)}}. Current value: {ui_code(roxygen_field)}")
+    ui_todo("Update the {ui_value('Roxygen')} field in {ui_path('DESCRIPTION')} to include {ui_code(roxygen_field_new)}. Current value: {ui_code(roxygen_field)}")
   }
 
   invisible()
