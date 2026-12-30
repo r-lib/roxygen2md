@@ -12,6 +12,9 @@ template:
 development:
   mode: auto
 
+news:
+  cran_dates: false
+
 reference:
 - title: Interactive functions
   contents:

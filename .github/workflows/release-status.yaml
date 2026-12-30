@@ -1,0 +1,29 @@
+# Finishes a release once CRAN has accepted it, with the reusable workflow of krlmlr/r-release-actions:
+# once Posit's package manager serves the version, it tags `vX.Y.Z`, publishes the draft release,
+# commits the development bump and merges the release pull request.
+# It also finishes a published release whose checklist pull request is still open.
+# A run that finds neither a draft nor such a published release does nothing.
+# The section "How a release flows" of its README explains the release branch, the date commit and the checklist pull request.
+# Nightly, and by hand with `gh workflow run release-status.yaml --repo r-lib/roxygen2md [-f dry-run=true]`.
+on:
+  schedule:
+    - cron: "43 5 * * *"
+  workflow_dispatch:
+    inputs:
+      dry-run:
+        description: "Dry run: check and report everything, but tag, publish, commit, merge, close and comment nothing"
+        type: boolean
+        default: false
+
+name: release-status
+
+permissions: {}
+
+jobs:
+  release-status:
+    uses: krlmlr/r-release-actions/.github/workflows/release-status.yaml@main
+    permissions:
+      contents: write
+      pull-requests: write
+    with:
+      dry-run: ${{ inputs.dry-run == true }}
