@@ -46,9 +46,9 @@ The substitutions are not completely safe, please carefully examine the results!
 
 roxygen2md aims to:
 
-- Replace Rd syntax with its Markdown equivalent in the roxygen2 comments of the package's R files,
-  covering `\emph{}`, `\bold{}` and `\strong{}`, `\href{}`, `\url{}`, `\code{}`, the `\link{}` variants and `\linkS4class{}`.
-- Enable Markdown in roxygen blocks: the `Roxygen` field is added to `DESCRIPTION` when it is missing,
+- Replace Rd syntax with its Markdown equivalent in the roxygen2 comments of the package's R files, for simple markup.
+  Currently covering `\emph{}`, `\bold{}` and `\strong{}`, `\href{}`, `\url{}`, `\code{}`, the `\link{}` variants and `\linkS4class{}`.
+- Enable Markdown in roxygen blocks: the `Config/roxygen2/markdown` field is added to `DESCRIPTION` when it is missing,
   and when the field exists without Markdown enabled, you are told what to change.
 - Let you convert in stages through the `scope` argument,
   which helps isolate mostly automated changes from changes that require review.
@@ -62,9 +62,7 @@ It does not try to:
   `roxygen2md()` and `find_rd()` are designed for interactive use, the substitutions are not completely safe,
   and you should carefully examine the results.
 - Find a Markdown translation for every nested construct:
-  `scope = "unlink"` is an optional helper that strips the `\link{}` wrapper from every link without options, keeping its text, and leaves `\link[pkg]{}` alone,
-  which is useful where `\code{...\link{...}...}` has no readable translation,
-  and `@seealso` tags or pkgdown's auto-link feature can take over from there.
+  replacements are incomplete and not perfect, and a manual or AI-assisted finish is likely to be required.
 - Convert sources in other encodings:
   the package's `DESCRIPTION` must declare `UTF-8` or `ASCII`, so recode your files first if it does not.
 
