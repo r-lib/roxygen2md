@@ -6,7 +6,6 @@
 ^codecov\.yml$
 ^tic\.R$
 ^_pkgdown\.yml$
-^cran-comments\.md$
 ^CRAN-RELEASE$
 ^\.ccache$
 ^\.github$
