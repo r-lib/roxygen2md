@@ -52,6 +52,7 @@ markdownify <- function(text, scope = c("full", "simple", "unlink", "indent", "n
   full_transformers <- c(
     #' @description
     #' - `\\code{\\link{}}` and `\\link{}`, with `[]` options
+    convert_wrapped_links,
     convert_local_links,
     convert_special_alien_links,
     convert_package_alien_links,
@@ -110,6 +111,26 @@ markdownify <- function(text, scope = c("full", "simple", "unlink", "indent", "n
   vapply(text, transform_element, character(1), USE.NAMES = FALSE)
 }
 
+# Links with a text that is wrapped over several lines and also names the topic.
+# The topic must be on one line. No parentheses are added: a function name would hardly be wrapped.
+convert_wrapped_links <- function(text) {
+  if (is.na(text) || !grepl("\n", text, fixed = TRUE)) {
+    return(text)
+  }
+  rx <- "(?:(\\\\code\\{)|(?<!\\\\code\\{))\\\\link(?:\\[([^]\\[=:\n]+)\\])?\\{([^]\\[{}\n]*\n[^]\\[{}]*)\\}(?(1)(\\(\\))?\\})"
+  matches <- gregexpr(rx, text, perl = TRUE)
+
+  regmatches(text, matches) <- map(regmatches(text, matches), function(link) {
+    code <- ifelse(grepl("^.code", link), "`", "")
+    package <- sub(rx, "\\2", link, perl = TRUE)
+    label <- sub(rx, "\\3", link, perl = TRUE)
+    topic <- trimws(gsub("[[:space:]]*\n[[:blank:]]*(#+'[[:blank:]]*)?", " ", label))
+    parens <- sub(rx, "\\4", link, perl = TRUE)
+    paste0("[", code, label, parens, code, "][", package, ifelse(nzchar(package), "::", ""), topic, "]")
+  })
+  text
+}
+
 convert_local_links <- function(text) {
   re_substitutes(
     global = TRUE,
@@ -131,9 +152,9 @@ convert_special_alien_links <- function(text) {
     text,
     rex(
       "\\code{\\link[",
-      capture(one_or_more(none_of("][:"))),
+      capture(one_or_more(none_of("][:\n"))),
       ":",
-      capture(one_or_more(none_of("]["))),
+      capture(one_or_more(none_of("][\n"))),
       "]{",
       maybe(
         capture_group(1),
@@ -155,9 +176,9 @@ convert_package_alien_links <- function(text) {
     text,
     rex(
       "\\code{\\link[",
-      capture(one_or_more(none_of("][:"))),
+      capture(one_or_more(none_of("][:\n"))),
       ":",
-      capture(one_or_more(none_of("]["))),
+      capture(one_or_more(none_of("][\n"))),
       "]{",
       capture(one_or_more(none_of("}["), type = "lazy")),
       maybe("()"),
@@ -176,7 +197,7 @@ convert_alias_links <- function(text) {
     text,
     rex(
       "\\code{\\link[=",
-      capture(one_or_more(none_of("][:"))),
+      capture(one_or_more(none_of("][:\n"))),
       "]{",
       capture(one_or_more(none_of("}[:"), type = "lazy")),
       or(
@@ -196,7 +217,7 @@ convert_alien_links <- function(text) {
     text,
     rex(
       "\\code{\\link[",
-      capture(none_of("="), zero_or_more(none_of("][:"))),
+      capture(none_of("=\n"), zero_or_more(none_of("][:\n"))),
       "]{",
       capture(one_or_more(none_of("}[:"), type = "lazy")),
       or(
@@ -216,7 +237,7 @@ convert_S4_code_links <- function(text) {
     text,
     rex(
       "\\code{\\linkS4class{",
-      capture(one_or_more(none_of("}"))),
+      capture(one_or_more(none_of("}\n"))),
       "}}"
     ),
     "[\\1-class]"
@@ -229,7 +250,7 @@ convert_S4_links <- function(text) {
     text,
     rex(
       "\\linkS4class{",
-      capture(one_or_more(none_of("}"))),
+      capture(one_or_more(none_of("}\n"))),
       "}"
     ),
     "[\\1-class]"
@@ -255,9 +276,9 @@ convert_non_code_special_alien_links <- function(text) {
     text,
     rex(
       "\\link[",
-      capture(one_or_more(none_of("][:"))),
+      capture(one_or_more(none_of("][:\n"))),
       ":",
-      capture(one_or_more(none_of("]["))),
+      capture(one_or_more(none_of("][\n"))),
       "]{",
       capture_group(1),
       "::",
@@ -274,9 +295,9 @@ convert_non_code_package_alien_links <- function(text) {
     text,
     rex(
       "\\link[",
-      capture(one_or_more(none_of("][:"))),
+      capture(one_or_more(none_of("][:\n"))),
       ":",
-      capture(one_or_more(none_of("]["))),
+      capture(one_or_more(none_of("][\n"))),
       "]{",
       capture(one_or_more(none_of("}["))),
       "}"
@@ -291,7 +312,7 @@ convert_non_code_alias_links <- function(text) {
     text,
     rex(
       "\\link[=",
-      capture(one_or_more(none_of("]["))),
+      capture(one_or_more(none_of("][\n"))),
       "]{",
       capture(one_or_more(none_of("}[:"))),
       "}"
@@ -306,9 +327,9 @@ convert_non_code_alien_links <- function(text) {
     text,
     rex(
       "\\link[",
-      capture(none_of("="), zero_or_more(none_of("]["))),
+      capture(none_of("=\n"), zero_or_more(none_of("][\n"))),
       "]{",
-      capture(one_or_more(none_of("}[:"))),
+      capture(one_or_more(none_of("}[:\n"))),
       "}"
     ),
     "[\\2][\\1::\\2]"
@@ -362,7 +383,7 @@ convert_href <- function(text) {
     text,
     rex(
       "\\href{",
-      capture(one_or_more(none_of("{}"))),
+      capture(one_or_more(none_of("{}\n"))),
       "}{",
       capture(one_or_more(none_of("{}"))),
       "}"
@@ -377,7 +398,7 @@ convert_url <- function(text) {
     text,
     rex(
       "\\url{",
-      capture(one_or_more(none_of("{}"))),
+      capture(one_or_more(none_of("{}\n"))),
       "}"
     ),
     "<\\1>"

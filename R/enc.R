@@ -5,7 +5,7 @@
 #'
 #' @family file functions
 #' @param path A vector of file paths.
-#' @param fun A function that returns a character vector.
+#' @param fun A function that takes the lines and the path of a file, and returns a character vector.
 #' @param write_back Should the results of the transformation be written back to the file?
 #' @param verbose Should the function show a message with a list of changed files?
 #' @return A named logical vector of the same length as `path`
@@ -38,7 +38,7 @@ transform_lines_one <- function(path, fun, write_back = TRUE) {
   eol <- detect_eol(path)
   tryCatch(
     {
-      new_text <- fun(text)
+      new_text <- fun(text, path)
       if (!isTRUE(identical(unclass(text), unclass(new_text)))) {
         if (write_back) {
           brio::write_lines(new_text, path, eol = eol)

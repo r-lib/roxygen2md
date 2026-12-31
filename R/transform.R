@@ -1,17 +1,7 @@
 transform_files <- function(files, scope) {
   force(scope)
 
-  transformer <- function(text) {
-    roxy_lines <- get_roxy_lines(text)
-
-    new_text <- text
-    collapsed_text <- paste(text[roxy_lines], collapse = "\n")
-    new_text[roxy_lines] <- strsplit(markdownify(collapsed_text, scope), "\n")[[1]]
-
-    new_text
-  }
-
-  changed <- transform_lines(files, transformer)
+  changed <- transform_lines(files, function(text, path) markdownify_roxy_lines(text, scope, path))
 
   if (is_roxygen_field_markdown()) {
     ui_info("Running {ui_code('devtools::document()')}")
@@ -27,6 +17,29 @@ transform_files <- function(files, scope) {
   }
 
   invisible(changed)
+}
+
+markdownify_roxy_lines <- function(text, scope, path) {
+  roxy_lines <- which(get_roxy_lines(text))
+  blocks <- split(roxy_lines, cumsum(c(0, diff(roxy_lines)) != 1))
+
+  for (block in blocks) {
+    # All other scopes only convert macros
+    if (scope != "indent" && !any(grepl("\\", text[block], fixed = TRUE))) next
+    new_text <- strsplit(markdownify(paste(text[block], collapse = "\n"), scope), "\n")[[1]]
+    if (length(new_text) == length(block)) {
+      text[block] <- new_text
+    } else {
+      # Other lines would be lost, or end up in the wrong place
+      lines <- if (length(block) == 1) paste("line", block) else paste("lines", block[1], "to", block[length(block)])
+      cli::cli_warn(c(
+        "The conversion skips {lines} of {.file {path}}.",
+        "i" = "The number of lines would change. Please edit these lines by hand."
+      ))
+    }
+  }
+
+  text
 }
 
 get_roxy_lines <- function(text) {

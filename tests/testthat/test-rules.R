@@ -99,3 +99,50 @@ test_that("indent_param_return", {
   expect_equal(indent_param_return("#' @param a b\n#' c"), "#' @param a b\n#'   c")
   expect_equal(indent_param_return("#' @return a b\n#' c\n#' d"), "#' @return a b\n#'   c\n#'   d")
 })
+
+test_that("links and URLs keep the topic on one line if they are wrapped", {
+  expect_equal(
+    markdownify("#' \\link[a]{b\n#'   c}"),
+    "#' [b\n#'   c][a::b c]"
+  )
+  expect_equal(markdownify("#' \\link{b\n#' c}"), "#' [b\n#' c][b c]")
+  expect_equal(markdownify("#' \\code{\\link{b\n#' }}"), "#' [`b\n#' `][b]")
+  expect_equal(markdownify("#' \\code{\\link[a]{b\n#' c}}"), "#' [`b\n#' c`][a::b c]")
+  expect_equal(markdownify("#' \\code{\\link{b\n#' c}()}"), "#' [`b\n#' c()`][b c]")
+  # Without a comment marker
+  expect_equal(markdownify("\\link{b\nc}"), "[b\nc][b c]")
+  expect_equal(markdownify("#' \\link[=a]{b\n#' c}"), "#' [b\n#' c][a]")
+  expect_equal(markdownify("#' \\link[a:b]{b\n#' c}"), "#' [b\n#' c][a::b]")
+  expect_equal(markdownify("#' \\href{a}{b\n#' c}"), "#' [b\n#' c](a)")
+
+  # Left for find_rd()
+  for (text in c(
+    "#' \\link[a\n#' b]{c}",
+    "#' \\link[\n#' b]{c}",
+    "#' \\code{\\link[\n#' b]{c}}",
+    "#' \\link[a:b\n#' c]{b\n#' c}",
+    "#' \\code{\\link[a:b\n#' c]{b\n#' c}}",
+    "#' \\link[=a\n#' b]{c}",
+    "#' \\linkS4class{a\n#' b}",
+    "#' \\url{a\n#' b}",
+    "#' \\href{a\n#' b}{c}"
+  )) {
+    expect_equal(markdownify(text), text)
+  }
+})
+
+test_that("simple markup can be wrapped", {
+  expect_equal(
+    markdownify("#' \\code{a\n#' b} \\emph{c\n#' d} \\bold{e\n#' f}"),
+    "#' `a\n#' b` *c\n#' d* **e\n#' f**"
+  )
+})
+
+test_that("markdownify() keeps missing values", {
+  expect_equal(markdownify(c("\\link{a}", NA)), c("[a]", NA))
+})
+
+test_that("convert_wrapped_links() leaves labels with brackets alone", {
+  text <- "#' \\link{b[1]\n#' c}"
+  expect_equal(convert_wrapped_links(text), text)
+})
