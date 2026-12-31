@@ -50,9 +50,9 @@ It does not try to:
 - Run unattended:
   `roxygen2md()` and `find_rd()` are designed for interactive use, the substitutions are not completely safe,
   and you should carefully examine the results.
-  `cruise_control()` fits in, also when a coding agent calls it:
-  it converts nothing itself, and stops after each stage for a review.
-  The judgment stays with you or with the agent, and with git, the next stage comes only after a commit.
+  `cruise_control()` converts and commits, stage by stage, but it does not judge the results.
+  It stops after each stage, and commits only with the next call: review the changes before, whether you or a coding agent makes that call.
+  A branch of its own is a good place for this.
 - Find a Markdown translation for every nested construct:
   replacements are incomplete and not perfect, and a manual or AI-assisted finish is likely to be required.
 - Convert sources in other encodings:
@@ -95,14 +95,19 @@ Call this again and again in your package directory:
 roxygen2md::cruise_control()
 ```
 
-Each call looks at the package and says what comes next and why, which commands to run, what to check, and when to go on,
-until nothing is left to convert.
-The function changes nothing itself.
-With uncommitted changes in `DESCRIPTION`, `NAMESPACE`, `R` or `man`, the next step is to review and commit them, and the commit is the signal to go on.
-All state is in the package and in git, so each call can run in a new R session.
+Each call runs one stage of the conversion and `devtools::document()`, and says what has changed and what to check.
+Review the changes, and edit the files where needed.
+The next call commits the result to the current branch, with your edits, and runs the next stage, until nothing is left to convert.
+A branch of its own is a good place for this.
 
-`cruise_control()` leads through the stages described below, and also returns the step as a list, for use in a program.
-If you undo a part of a conversion on purpose, a field in `DESCRIPTION` records this, see `?cruise_control`.
+`cruise_control()` goes through the stages described below, and skips those that would change nothing.
+It starts by updating the documentation to the installed version of roxygen2.
+It commits only changes in `DESCRIPTION`, `NAMESPACE`, `R` and `man` that belong to a stage.
+Before each commit, it runs `devtools::document()`, and stops if this changes a file.
+It does not repeat a stage that you have undone, but asks what to do.
+A field in `DESCRIPTION` keeps Rd markup on purpose, see `?cruise_control`.
+The function also returns a list, for use in a program, and each call can run in a new R session.
+
 When a coding agent runs `roxygen2md()`, it is pointed to `cruise_control()`.
 The file [`standalone-agent.R`](https://github.com/r-lib/roxygen2md/blob/main/R/standalone-agent.R) detects agents.
 Use it in your own package with `usethis::use_standalone("r-lib/roxygen2md", "agent")`.

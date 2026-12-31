@@ -2,54 +2,67 @@
 % Please edit documentation in R/cruise-control.R
 \name{cruise_control}
 \alias{cruise_control}
-\title{Say what comes next in the conversion to Markdown}
+\title{Convert a package to Markdown, stage by stage}
 \usage{
 cruise_control()
 }
 \value{
 A list, invisibly, with the following elements:
 \itemize{
-\item \code{step}: The name of the step, \code{"commit"} or one of those listed under "Details".
-\item \code{done}: \code{TRUE} if the conversion is complete, \code{FALSE} otherwise.
-\item \code{title}: What to do, in a few words.
-\item \code{why}: The reasons for this step.
-\item \code{commands}: A character vector of commands to run in this order, with names \code{"R"} or \code{"shell"}.
-If \code{why} asks for an edit by hand, that comes first.
-\item \code{check}: What to look for in the changes.
-\item \code{then}: When to go on, and other ways to do so.
-\item \code{lines}: A data frame with columns \code{file}, \code{line}, and \code{text}: the lines that the step converts,
-the lines with links that need a decision during the review, or the lines with Rd markup left at the end.
+\item \code{status}: \code{"review"} if a stage was run and its changes wait for a review,
+\code{"action"} if you need to decide or to do something before the function can go on,
+and \code{"done"} if nothing is left to convert.
+Only repeat the call without a change of your own after \code{"review"}.
+\item \code{stage}: The name of the stage that was run or needs an action, or \code{NA}.
+\item \code{text}: What the function has printed about this, a character vector.
+\item \code{files}: The files that this call has changed and not committed.
+\item \code{lines}: A data frame with columns \code{file}, \code{line}, and \code{text}: the lines that need a decision,
+or the lines with Rd markup left at the end, not all of them need converting.
+\item \code{committed}: \code{NULL}, or a list with the \code{stage}, \code{hash} and \code{message} of the commit that this call has made.
 }
 }
 \description{
-Call this function again and again in the package directory to convert a package in stages, with a review after each.
-It says which step comes next and why, which commands to run, what to check afterwards, and when to go on.
-The function itself never changes anything:
-you, or the coding agent that works for you, run the commands and judge the results.
+Call this function again and again in the package directory, until nothing is left to convert.
+Each call runs one stage of the conversion and \code{devtools::document()}, and says what to check.
+Review the changes, and edit the files where needed.
 
-The next step follows from the package alone, from \code{DESCRIPTION}, the R files, and git.
-You can stop at any time, and continue later in a new R session.
+\strong{The next call commits the changes to the current branch, with your edits}, and runs the next stage.
+A branch of its own is a good place for this.
+The function drives, and you keep your hands on the wheel: the substitutions are not completely safe.
 }
 \details{
-With uncommitted changes in \code{DESCRIPTION}, \code{NAMESPACE}, \code{R} or \code{man}, the next step is \code{"commit"}: review and commit them.
-The commit tells the function that it can go on.
-With everything committed, it is the first of the following steps that is still needed:
+These are the stages, those that would change nothing are skipped:
 \itemize{
-\item \code{"encoding"}: Convert the package to UTF-8.
 \item \code{"document"}: Update the documentation with the installed version of roxygen2,
 so that these changes don't mix with those from the conversion.
-\item \code{"none"}, \code{"simple"}, \code{"full"}: Run \code{\link[=roxygen2md]{roxygen2md()}} with this \code{scope}.
-\item \code{"done"}: Nothing is left that \code{\link[=roxygen2md]{roxygen2md()}} converts.
-Lines that still contain Rd markup are listed, not all of them need converting.
+\item \code{"encoding"}: Declare the encoding in \code{DESCRIPTION}, if all files are in UTF-8.
+Files in other encodings are only listed, please convert them by hand.
+\item \code{"none"}, \code{"simple"}, \code{"full"}: Do the same as \code{\link[=roxygen2md]{roxygen2md()}} with this \code{scope}, except for generated files, such as \code{R/RcppExports.R}.
 }
 
-Without git, the function can't see if you have reviewed the changes, and gives the hints for the review with each conversion.
-Generated files, such as \code{R/RcppExports.R}, never ask for a conversion.
+You can stop at any time, commit by hand instead, and continue later in a new R session.
+Without git, each call runs a stage and commits nothing, and undone changes are not recognized.
 }
+\section{What is committed}{
+Only changes in \code{DESCRIPTION}, \code{NAMESPACE}, \code{R} and \code{man} are committed, and only if they are from a stage, including your edits.
+Other changes in the repository stay as they are, also if they are staged.
+If there are changes in these paths without a stage, the function asks you to commit them or to set them aside.
+
+With uncommitted changes in these paths, each call runs \code{devtools::document()} first, and expects that this changes no file.
+Otherwise it stops there, typically because a comment was edited without documenting again.
+Look at the new changes, and call the function again.
+This check is left out if the installed roxygen2 is newer than the version in \code{DESCRIPTION}.
+}
+
 \section{Keep Rd markup on purpose}{
-If you undo a part of a conversion, the function proposes the same step again.
-To keep the remaining lines as they are, add the field \code{Config/roxygen2md/keep} to \code{DESCRIPTION}:
-with the value \code{simple}, the step \code{"simple"} is skipped, and with the value \code{full}, all conversions are.
+A stage runs only once.
+If you discard or revert its changes, change lines back to Rd, or add new Rd markup later, the function asks what to do.
+To convert the lines, call \code{\link[=roxygen2md]{roxygen2md()}}.
+To keep them, add the field \code{Config/roxygen2md/keep} to \code{DESCRIPTION}:
+with the value \code{simple}, the stage \code{"simple"} is skipped, and with the value \code{full}, the entire conversion is.
+
+Stages that have run are recognized by a line in the message of their commit, \verb{Roxygen2md-Stage:}, and by a file in the git directory.
+Keep this line if you squash the commits.
 }
 
 \examples{

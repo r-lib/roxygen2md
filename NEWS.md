@@ -4,7 +4,7 @@
 
 ## Features
 
-- New `cruise_control()` leads through the conversion of a package in stages. It looks at `DESCRIPTION`, the R files and git, and says what to do next and what to check, until nothing is left. `roxygen2md()` points to it if a coding agent is running.
+- New `cruise_control()` converts a package to Markdown in stages. Each call runs one stage and `devtools::document()`, and says what to check. The next call commits the reviewed changes to the current branch, with your edits, and goes on until nothing is left. `roxygen2md()` points to it if a coding agent is running.
 
 - New standalone file `standalone-agent.R` with `is_agent()`, for other packages: `usethis::use_standalone("r-lib/roxygen2md", "agent")`.
 

@@ -5,17 +5,19 @@ git <- function(...) {
     return(NULL)
   }
 
-  # The message is needed in English
-  old <- Sys.getenv("LC_ALL", NA)
+  # The message is needed in English, in the encoding of the session.
+  # Signing a commit must not ask for a passphrase in the terminal.
+  vars <- c(LANGUAGE = "en", GPG_TTY = "")
+  old <- Sys.getenv(names(vars), names = TRUE)
   stderr <- tempfile("git")
   on.exit({
-    if (is.na(old)) Sys.unsetenv("LC_ALL") else Sys.setenv(LC_ALL = old)
+    do.call(Sys.setenv, as.list(old))
     unlink(stderr)
   })
-  Sys.setenv(LC_ALL = "C")
+  do.call(Sys.setenv, as.list(vars))
 
   args <- c("-c", "core.quotepath=off", ...)
-  out <- suppressWarnings(system2("git", shQuote(args), stdout = TRUE, stderr = stderr))
+  out <- suppressWarnings(system2("git", shQuote(args), stdout = TRUE, stderr = stderr, input = character()))
   if (!is.null(attr(out, "status"))) {
     message <- readLines(stderr, warn = FALSE)
     if (any(grepl("not a git repository", message, fixed = TRUE))) {
@@ -31,8 +33,17 @@ git <- function(...) {
   out
 }
 
-git_has_commit <- function() {
-  !any(grepl("^# branch.oid \\(initial\\)", git("status", "--porcelain=v2", "--branch", "--untracked-files=no")))
+# The commit and the branch that are checked out, `"(initial)"` and `"(detached)"` without one
+git_head <- function() {
+  status <- git("status", "--porcelain=v2", "--branch", "--untracked-files=no")
+  get <- function(field) sub(field, "", grep(field, status, value = TRUE))
+  list(commit = get("^# branch.oid "), branch = get("^# branch.head "))
+}
+
+# Is a merge, rebase, or similar in progress?
+git_is_busy <- function() {
+  files <- c("MERGE_HEAD", "CHERRY_PICK_HEAD", "REVERT_HEAD", "BISECT_LOG", "rebase-merge", "rebase-apply")
+  any(file.exists(git("rev-parse", rbind("--git-path", files))))
 }
 
 # The paths that a conversion touches, directly or through `devtools::document()`, if they have files that git doesn't ignore
@@ -41,17 +52,11 @@ git_paths <- function() {
   paths[map_lgl(paths, function(path) length(git("ls-files", "--cached", "--others", "--exclude-standard", "--", path)) > 0)]
 }
 
-# Files with uncommitted changes, relative to the package, only the modified ones for `filter = "M"`
-git_changed <- function(filter = NULL) {
+# Files with uncommitted changes, relative to the package
+git_changed <- function() {
   paths <- git_paths()
-  tracked <- git(
-    "diff", "--name-only", "--no-renames", "--no-ext-diff", "--relative", paste0("--diff-filter=", filter)[!is.null(filter)],
-    "HEAD", "--", paths
+  c(
+    git("diff", "--name-only", "--no-renames", "--no-ext-diff", "--relative", "HEAD", "--", paths),
+    git("ls-files", "--others", "--exclude-standard", "--", paths)
   )
-  untracked <- if (is.null(filter)) git("ls-files", "--others", "--exclude-standard", "--", paths)
-  c(tracked, untracked)
-}
-
-git_show_head <- function(path) {
-  git("show", paste0("HEAD:./", path))
 }

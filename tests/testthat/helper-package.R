@@ -22,7 +22,7 @@ with_agent <- function(code, ...) {
   with_envvars(vars, code)
 }
 
-# By default, the package needs a newer roxygen2 than any that is installed, and `cruise_control()` does not ask to document it
+# By default, the package needs a newer roxygen2 than any that is installed, and `cruise_control()` skips the stage `"document"`
 package_description <- function(..., version = "99.0.0") {
   c(
     "Package: pkg",
@@ -77,12 +77,8 @@ commit_all <- function(message = "Commit", ...) {
   git("commit", "--quiet", "--allow-empty", "--message", message, ...)
 }
 
-# Without the message
-get_step <- function() {
+# Calls `cruise_control()` without messages. `document` replaces `devtools::document()`, and does nothing by default.
+get_step <- function(document = function() NULL) {
+  local_mocked_bindings(document_package = document)
   suppressMessages(cruise_control())
-}
-
-# What `roxygen2md()` does to the R files, without the documentation
-convert_package <- function(scope) {
-  transform_lines(find_r_files(), function(text, path) markdownify_roxy_lines(text, scope, path), verbose = FALSE)
 }
