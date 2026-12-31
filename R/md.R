@@ -74,31 +74,53 @@ add_roxygen_field <- function() {
     return()
   }
 
+  advice <- markdown_advice()
+  if (!is.null(advice)) {
+    ui_todo("{advice}")
+    return(invisible())
+  }
+
+  if (has_roxygen2_config()) {
+    desc::desc_set("Config/roxygen2/markdown" = "TRUE")
+  } else {
+    desc::desc_set("Roxygen" = "list(markdown = TRUE)")
+  }
+  ui_done("Updated {ui_path('DESCRIPTION')}")
+
+  invisible()
+}
+
+# What to change in `DESCRIPTION` by hand to enable Markdown,
+# `NULL` if no field is in the way and the right one can be added
+markdown_advice <- function() {
+  roxygen_field <- desc::desc_get("Roxygen")
+
   # roxygen2 lets this field override `Roxygen`, adding the latter would have no effect.
   # A broken `Roxygen` field must be fixed first, roxygen2 fails on it regardless.
   config_field <- get_config_markdown()
   if (!is.na(config_field) && is_valid_roxygen_field(roxygen_field)) {
-    ui_todo("Set the {ui_value('Config/roxygen2/markdown')} field in {ui_path('DESCRIPTION')} to {ui_code('TRUE')}. Current value: {ui_code(config_field)}")
-    return(invisible())
+    return(paste0(
+      "Set the ", ui_value("Config/roxygen2/markdown"), " field in ", ui_path("DESCRIPTION"),
+      " to ", ui_code("TRUE"), ". Current value: ", ui_code(config_field)
+    ))
+  }
+
+  if (is.na(roxygen_field)) {
+    return(NULL)
   }
 
   # A broken `Roxygen` field gets the old advice, the new field would not help
-  use_config <- has_roxygen2_config() && is_valid_roxygen_field(roxygen_field)
-  roxygen_field_new <- "list(markdown = TRUE)"
-  if (is.na(roxygen_field)) {
-    if (use_config) {
-      desc::desc_set("Config/roxygen2/markdown" = "TRUE")
-    } else {
-      desc::desc_set("Roxygen" = roxygen_field_new)
-    }
-    ui_done("Updated {ui_path('DESCRIPTION')}")
-  } else if (use_config) {
-    ui_todo("Add {ui_code('Config/roxygen2/markdown: TRUE')} to {ui_path('DESCRIPTION')}. Current value of the {ui_value('Roxygen')} field: {ui_code(roxygen_field)}")
+  if (has_roxygen2_config() && is_valid_roxygen_field(roxygen_field)) {
+    paste0(
+      "Add ", ui_code("Config/roxygen2/markdown: TRUE"), " to ", ui_path("DESCRIPTION"),
+      ". Current value of the ", ui_value("Roxygen"), " field: ", ui_code(roxygen_field)
+    )
   } else {
-    ui_todo("Update the {ui_value('Roxygen')} field in {ui_path('DESCRIPTION')} to include {ui_code(roxygen_field_new)}. Current value: {ui_code(roxygen_field)}")
+    paste0(
+      "Update the ", ui_value("Roxygen"), " field in ", ui_path("DESCRIPTION"),
+      " to include ", ui_code("list(markdown = TRUE)"), ". Current value: ", ui_code(roxygen_field)
+    )
   }
-
-  invisible()
 }
 
 is_roxygen_field_markdown <- function(roxygen_field = desc::desc_get("Roxygen")) {

@@ -49,6 +49,9 @@ It does not try to:
 - Run unattended:
   [`roxygen2md()`](https://roxygen2md.r-lib.org/reference/roxygen2md.html) and [`find_rd()`](https://roxygen2md.r-lib.org/reference/find_rd.html) are designed for interactive use, the substitutions are not completely safe,
   and you should carefully examine the results.
+  [`next_step()`](https://roxygen2md.r-lib.org/reference/next_step.html) fits in, also when a coding agent calls it:
+  it converts nothing itself, and stops after each stage for a review.
+  The judgment stays with you or with the agent, and with git, the next stage comes only after a commit.
 - Find a Markdown translation for every nested construct:
   replacements are incomplete and not perfect, and a manual or AI-assisted finish is likely to be required.
 - Convert sources in other encodings:
@@ -82,6 +85,26 @@ If you are using RStudio, choose the item "Rd to Markdown" from your "Addins" me
 You will be guided through the process.
 
 At any time, choose the item "Find Rd" from your "Addins" menu, or run [`find_rd()`](https://roxygen2md.r-lib.org/reference/find_rd.html), to enumerate Rd elements in your R scripts.
+
+## Step by step, for people and coding agents
+
+Call this again and again in your package directory:
+
+``` r
+roxygen2md::next_step()
+```
+
+Each call looks at the package and says what comes next and why, which commands to run, what to check, and when to go on,
+until nothing is left to convert.
+The function changes nothing itself.
+With uncommitted changes in `DESCRIPTION`, `NAMESPACE`, `R` or `man`, the next step is to review and commit them, and the commit is the signal to go on.
+All state is in the package and in git, so each call can run in a new R session.
+
+[`next_step()`](https://roxygen2md.r-lib.org/reference/next_step.html) leads through the stages described below, and also returns the step as a list, for use in a program.
+If you undo a part of a conversion on purpose, a field in `DESCRIPTION` records this, see `?next_step`.
+When a coding agent runs [`roxygen2md()`](https://roxygen2md.r-lib.org/reference/roxygen2md.html), it is pointed to [`next_step()`](https://roxygen2md.r-lib.org/reference/next_step.html).
+The file [`standalone-agent.R`](https://github.com/r-lib/roxygen2md/blob/main/R/standalone-agent.R) detects agents.
+Use it in your own package with `usethis::use_standalone("r-lib/roxygen2md", "agent")`.
 
 ## Converting large packages
 

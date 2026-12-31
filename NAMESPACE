@@ -3,6 +3,7 @@
 S3method(print,roxygen2md_find)
 export(find_rd)
 export(markdownify)
+export(next_step)
 export(roxygen2md)
 import(rex)
 import(rlang)
