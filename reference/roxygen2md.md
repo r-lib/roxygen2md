@@ -5,8 +5,13 @@ use of the Markdown functionality in `roxygen2`. This function is
 designed for interactive use, see
 [`markdownify()`](https://roxygen2md.r-lib.org/reference/markdownify.md)
 for details on the transformations. Also attempts to enable Markdown
-support in `roxygen2` by adding a field to `DESCRIPTION`. Carefully
-examine the results after running this function!
+support in `roxygen2`, unless it is enabled already: with roxygen2 8.0.0
+and later, by adding the `Config/roxygen2/markdown` field to
+`DESCRIPTION`, with older versions, which ignore that field, by adding
+the `Roxygen` field. If `DESCRIPTION` already has a field that doesn't
+enable Markdown, you are told what to change. `Config/roxygen2/markdown`
+takes precedence over the `Roxygen` field. Carefully examine the results
+after running this function!
 
 ## Usage
 

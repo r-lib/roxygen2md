@@ -7,8 +7,8 @@
 <title>Roxygen to Markdown • roxygen2md</title>
 <script src="deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <link href="deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
-<script src="deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="deps/Source_Sans_Pro-0.4.10/font.css" rel="stylesheet">
-<link href="deps/Source_Code_Pro-0.4.10/font.css" rel="stylesheet">
+<script src="deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="deps/Source_Sans_Pro-0.5.0/font.css" rel="stylesheet">
+<link href="deps/Source_Code_Pro-0.5.0/font.css" rel="stylesheet">
 <link href="deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="deps/headroom-0.11.0/headroom.min.js"></script><script src="deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="deps/search-1.0.0/fuse.min.js"></script><script src="deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="pkgdown.js"></script><meta property="og:title" content="Roxygen to Markdown">
@@ -24,7 +24,7 @@
 
     <a class="navbar-brand me-2" href="index.html">roxygen2md</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.0.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.0.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -68,6 +68,23 @@
 <p>Call <code><a href="reference/roxygen2md.html">roxygen2md::roxygen2md()</a></code> in your package’s directory, or navigate to “Tools/Addins/Rd to Markdown” in RStudio.</p>
 <p>The substitutions are not completely safe, please carefully examine the results!</p>
 <div class="section level2">
+<h2 id="goals-and-non-goals">Goals and non-goals<a class="anchor" aria-label="anchor" href="#goals-and-non-goals"></a>
+</h2>
+<p>roxygen2md aims to:</p>
+<ul>
+<li>Replace Rd syntax with its Markdown equivalent in the roxygen2 comments of the package’s R files, for simple markup. Currently covering <code>\emph{}</code>, <code>\bold{}</code> and <code>\strong{}</code>, <code>\href{}</code>, <code>\url{}</code>, <code>\code{}</code>, the <code>\link{}</code> variants and <code>\linkS4class{}</code>.</li>
+<li>Enable Markdown in roxygen blocks: the <code>Config/roxygen2/markdown</code> field is added to <code>DESCRIPTION</code> when it is missing, and when the field exists without Markdown enabled, you are told what to change.</li>
+<li>Let you convert in stages through the <code>scope</code> argument, which helps isolate mostly automated changes from changes that require review.</li>
+<li>Point at what is left: <code><a href="reference/find_rd.html">find_rd()</a></code> lists the roxygen2 comment lines in your R files that still contain Rd-like markup, whether or not the conversion covers that markup, and its result shows in a markers pane when printed in RStudio. Not every line it lists needs converting.</li>
+</ul>
+<p>It does not try to:</p>
+<ul>
+<li>Run unattended: <code><a href="reference/roxygen2md.html">roxygen2md()</a></code> and <code><a href="reference/find_rd.html">find_rd()</a></code> are designed for interactive use, the substitutions are not completely safe, and you should carefully examine the results.</li>
+<li>Find a Markdown translation for every nested construct: replacements are incomplete and not perfect, and a manual or AI-assisted finish is likely to be required.</li>
+<li>Convert sources in other encodings: the package’s <code>DESCRIPTION</code> must declare <code>UTF-8</code> or <code>ASCII</code>, so recode your files first if it does not.</li>
+</ul>
+</div>
+<div class="section level2">
 <h2 id="installation">Installation<a class="anchor" aria-label="anchor" href="#installation"></a>
 </h2>
 <p>Install from CRAN using</p>
@@ -94,7 +111,7 @@
 <p>For larger existing packages, a three-stage workflow is recommended, using <code>roxygen2md(scope = "none")</code>, <code>"simple"</code> and <code>"full"</code> in sequence:</p>
 <ul>
 <li>
-<code>"none"</code> only adds <code>list(markdown = TRUE)</code> to the <code>Roxygen</code> field in <code>DESCRIPTION</code>
+<code>"none"</code> only enables Markdown in <code>DESCRIPTION</code>
 </li>
 <li>
 <code>"simple"</code> only converts elements like <code>\code{}</code> and <code>\emph{}</code>
@@ -105,7 +122,7 @@
 <code>"unlink"</code> splits complicated <code>\code{}</code> tags with embedded <code>\link{}</code>
 </li>
 </ul>
-<p>This helps isolating mostly automated changes from changes that require review. After this <code><a href="reference/find_rd.html">find_rd()</a></code> shows remaining Rd format artifacts that were not handled by the conversion.</p>
+<p>This helps isolating mostly automated changes from changes that require review. After this <code><a href="reference/find_rd.html">find_rd()</a></code> shows the lines that still contain Rd-like markup.</p>
 <p>See <a href="https://github.com/rstudio/rmarkdown/pull/1583" class="external-link uri">https://github.com/rstudio/rmarkdown/pull/1583</a> for an example conversion.</p>
 <div class="section level3">
 <h3 id="baseline">Baseline<a class="anchor" aria-label="anchor" href="#baseline"></a>
@@ -131,7 +148,7 @@
 <div class="section level3">
 <h3 id="manual-conversion">Manual conversion<a class="anchor" aria-label="anchor" href="#manual-conversion"></a>
 </h3>
-<p>The <code><a href="reference/find_rd.html">find_rd()</a></code> functions shows positions of Rd-like comments that were not handled by the conversion. In RStudio, a markers pane will open.</p>
+<p>The <code><a href="reference/find_rd.html">find_rd()</a></code> function shows the positions of lines that still contain Rd-like markup. In RStudio, a markers pane will open.</p>
 </div>
 </div>
 <div class="section level2">
@@ -139,15 +156,9 @@
 </h2>
 <p>The package’s <code>DESCRIPTION</code> must have its <code>Encoding</code> field set to <code>UTF-8</code> or <code>ASCII</code>:</p>
 <div class="sourceCode" id="cb4"><pre class="sourceCode R"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a>Encoding<span class="sc">:</span> UTF<span class="dv">-8</span></span></code></pre></div>
-<p>If you use a different encoding, please recode your files with <a href="https://manpages.ubuntu.com/manpages/noble/man1/recode.1.html" class="external-link"><code>recode</code></a> or a similar tool and update the <code>Encoding</code> field before proceeding. Example:</p>
+<p>If you use a different encoding, please recode your files with <a href="https://linux.die.net/man/1/recode" class="external-link"><code>recode</code></a> or a similar tool and update the <code>Encoding</code> field before proceeding. Example:</p>
 <div class="sourceCode" id="cb5"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a><span class="ex">recode</span> latin1..utf8 R/<span class="pp">*</span></span></code></pre></div>
 <p>GPL-3 © Kirill Müller</p>
-<hr>
-</div>
-<div class="section level2">
-<h2 id="code-of-conduct">Code of Conduct<a class="anchor" aria-label="anchor" href="#code-of-conduct"></a>
-</h2>
-<p>Please note that the roxygen2md project is released with a <a href="https://roxygen2md.r-lib.org/CODE_OF_CONDUCT.html">Contributor Code of Conduct</a>. By contributing to this project, you agree to abide by its terms.</p>
 </div>
 </div>
   </main><aside class="col-md-3"><div class="links">

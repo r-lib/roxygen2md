@@ -1,8 +1,32 @@
 # Changelog
 
-## roxygen2md 1.0.1
+## roxygen2md 1.0.2 (2027-01-07)
 
-CRAN release: 2024-02-18
+### Bug fixes
+
+- [`roxygen2md()`](https://roxygen2md.r-lib.org/reference/roxygen2md.md)
+  recognizes Markdown enabled through `Config/roxygen2/markdown` in
+  `DESCRIPTION`, and with roxygen2 8.0.0 or later it writes that field
+  instead of `Roxygen`.
+
+- The hint to update the `Config/roxygen2/markdown` field in
+  `DESCRIPTION` no longer ends in a stray brace.
+
+### Documentation
+
+- New “Goals and non-goals” section in the README: the conversion covers
+  simple markup, a manual or AI-assisted finish is likely to be
+  required, and
+  [`roxygen2md()`](https://roxygen2md.r-lib.org/reference/roxygen2md.md)
+  and [`find_rd()`](https://roxygen2md.r-lib.org/reference/find_rd.md)
+  are meant for interactive use.
+
+- The README describes
+  [`find_rd()`](https://roxygen2md.r-lib.org/reference/find_rd.md) as it
+  works: it lists every roxygen2 comment line that still contains
+  Rd-like markup, whether or not the conversion covers that markup.
+
+## roxygen2md 1.0.1 (2024-02-18)
 
 ### Bug fixes
 
@@ -43,9 +67,7 @@ CRAN release: 2024-02-18
   elements.
 - Same as previous version.
 
-## roxygen2md 1.0.0
-
-CRAN release: 2019-06-17
+## roxygen2md 1.0.0 (2019-06-17)
 
 Initial release.
 
