@@ -101,7 +101,7 @@ With uncommitted changes in `DESCRIPTION`, `NAMESPACE`, `R` or `man`, the next s
 All state is in the package and in git, so each call can run in a new R session.
 
 [`next_step()`](https://roxygen2md.r-lib.org/reference/next_step.html) leads through the stages described below, and also returns the step as a list, for use in a program.
-If you undo a part of a conversion on purpose, a field in `DESCRIPTION` records this, see `?next_step`.
+If you undo a part of a conversion on purpose, a field in `DESCRIPTION` records this, see [`?next_step`](https://roxygen2md.r-lib.org/reference/next_step.html).
 When a coding agent runs [`roxygen2md()`](https://roxygen2md.r-lib.org/reference/roxygen2md.html), it is pointed to [`next_step()`](https://roxygen2md.r-lib.org/reference/next_step.html).
 The file [`standalone-agent.R`](https://github.com/r-lib/roxygen2md/blob/main/R/standalone-agent.R) detects agents.
 Use it in your own package with `usethis::use_standalone("r-lib/roxygen2md", "agent")`.
