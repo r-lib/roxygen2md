@@ -22,7 +22,7 @@ with_agent <- function(code, ...) {
   with_envvars(vars, code)
 }
 
-# By default, the package needs a newer roxygen2 than any that is installed, and `next_step()` does not ask to document it
+# By default, the package needs a newer roxygen2 than any that is installed, and `cruise_control()` does not ask to document it
 package_description <- function(..., version = "99.0.0") {
   c(
     "Package: pkg",
@@ -79,7 +79,7 @@ commit_all <- function(message = "Commit", ...) {
 
 # Without the message
 get_step <- function() {
-  suppressMessages(next_step())
+  suppressMessages(cruise_control())
 }
 
 # What `roxygen2md()` does to the R files, without the documentation

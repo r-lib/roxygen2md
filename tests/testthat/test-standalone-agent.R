@@ -13,17 +13,17 @@ test_that("is_agent() detects each agent", {
   }))
 })
 
-test_that("only agents are pointed to next_step()", {
+test_that("only agents are pointed to cruise_control()", {
   rlang::local_options(usethis.quiet = FALSE)
   local_mocked_bindings(is_roxygen_field_markdown = function(...) FALSE)
 
   with_package(git = FALSE, {
     messages <- capture_messages(with_agent(transform_files("R/pkg.R", "simple"), AGENT = "1"))
-    expect_match(messages, "next_step", all = FALSE)
+    expect_match(messages, "cruise_control", all = FALSE)
     expect_no_match(messages, "stricter")
 
     messages <- capture_messages(with_agent(transform_files("R/pkg.R", "simple")))
-    expect_no_match(messages, "next_step")
+    expect_no_match(messages, "cruise_control")
     expect_match(messages, "stricter", all = FALSE)
   })
 })

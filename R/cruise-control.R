@@ -48,20 +48,20 @@
 #' @examples
 #' if (interactive()) {
 #'   # Repeat until nothing is left
-#'   next_step()
+#'   cruise_control()
 #' }
-next_step <- function() {
+cruise_control <- function() {
   package <- tryCatch(suppressWarnings(read.dcf("DESCRIPTION", "Package")), error = function(e) NA)
   if (length(package) == 0 || is.na(package[1])) {
-    cli::cli_abort("{.fn next_step} must be called in the directory of a package, {.path {getwd()}} is none.")
+    cli::cli_abort("{.fn cruise_control} must be called in the directory of a package, {.path {getwd()}} is none.")
   }
 
-  step <- with_project(code = next_step_local(), quiet = TRUE)
+  step <- with_project(code = cruise_control_local(), quiet = TRUE)
   inform_step(step)
   invisible(step)
 }
 
-next_step_local <- function() {
+cruise_control_local <- function() {
   # A package in a directory that the repository ignores is not under version control
   use_git <- length(git("ls-files", "--cached", "--others", "--exclude-standard", "--", "DESCRIPTION")) > 0
   if (use_git) {
@@ -239,7 +239,7 @@ step_done <- function(files) {
 }
 
 then_next <- function(what = "Do this") {
-  paste0(what, ", then call `roxygen2md::next_step()` again.")
+  paste0(what, ", then call `roxygen2md::cruise_control()` again.")
 }
 
 keep_command <- function(scope) {
@@ -387,7 +387,7 @@ inform_step <- function(step, max_lines = 50) {
   if (length(lines) > max_lines) {
     more <- table(step$lines$file[-seq_len(max_lines)])
     more <- paste0(names(more), " (", more, ")", collapse = ", ")
-    lines <- c(lines[seq_len(max_lines)], paste0("More lines, see `next_step()$lines`: ", more))
+    lines <- c(lines[seq_len(max_lines)], paste0("More lines, see `cruise_control()$lines`: ", more))
   }
 
   bullets <- list(

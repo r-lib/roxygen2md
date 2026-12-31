@@ -1,4 +1,4 @@
-test_that("next_step() leads through a whole conversion", {
+test_that("cruise_control() leads through a whole conversion", {
   local_mocked_bindings(has_roxygen2_config = function() TRUE, installed_roxygen2_version = function() "8.0.1")
 
   r <- c("#' Use \\code{x} with \\code{\\link{f}}", "#' and \\eqn{y}.", "f <- function() NULL")
@@ -60,7 +60,7 @@ test_that("next_step() leads through a whole conversion", {
   })
 })
 
-test_that("next_step() works without git", {
+test_that("cruise_control() works without git", {
   with_package(git = FALSE, r = "#' \\code{x} and \\link{y}\nNULL", {
     step <- get_step()
     expect_equal(step$step, "simple")
@@ -77,7 +77,7 @@ test_that("next_step() works without git", {
   })
 })
 
-test_that("next_step() ignores a repository that ignores the package", {
+test_that("cruise_control() ignores a repository that ignores the package", {
   with_package(git = FALSE, r = "#' \\code{x}\nNULL", {
     skip_if(!nzchar(Sys.which("git")), "git is not installed")
     git("init", "--quiet")
@@ -91,7 +91,7 @@ test_that("next_step() ignores a repository that ignores the package", {
   })
 })
 
-test_that("next_step() works for a package in a subdirectory of a repository", {
+test_that("cruise_control() works for a package in a subdirectory of a repository", {
   with_package(git = FALSE, {
     skip_if(!nzchar(Sys.which("git")), "git is not installed")
     dir.create("sub/R", recursive = TRUE)
@@ -113,7 +113,7 @@ test_that("next_step() works for a package in a subdirectory of a repository", {
   })
 })
 
-test_that("next_step() only cares for changes that matter for the conversion", {
+test_that("cruise_control() only cares for changes that matter for the conversion", {
   with_package({
     brio::write_lines("Notes", "notes.txt")
     expect_true(get_step()$done)
@@ -132,7 +132,7 @@ test_that("next_step() only cares for changes that matter for the conversion", {
   })
 })
 
-test_that("next_step() asks for a review in each step without git", {
+test_that("cruise_control() asks for a review in each step without git", {
   local_mocked_bindings(has_roxygen2_config = function() TRUE, installed_roxygen2_version = function() "8.0.1")
 
   with_package(description = package_description(version = "8.0.0"), git = FALSE, {
@@ -144,7 +144,7 @@ test_that("next_step() asks for a review in each step without git", {
   })
 })
 
-test_that("next_step() fails outside of a package", {
+test_that("cruise_control() fails outside of a package", {
   dir <- tempfile()
   dir.create(dir)
   old <- setwd(dir)
@@ -153,27 +153,27 @@ test_that("next_step() fails outside of a package", {
     unlink(dir, recursive = TRUE)
   })
 
-  expect_error(next_step(), "must be called in the directory of a package")
+  expect_error(cruise_control(), "must be called in the directory of a package")
   writeLines("Title: No package", "DESCRIPTION")
-  expect_error(next_step(), "must be called in the directory of a package")
+  expect_error(cruise_control(), "must be called in the directory of a package")
 })
 
 test_that("code_list() shortens long lists", {
   expect_equal(code_list(c("a", "b", "c"), max = 2), "`a`, `b`, and 1 more")
 })
 
-test_that("next_step() prints the step", {
+test_that("cruise_control() prints the step", {
   with_package(r = c("#' \\code{x}", "NULL"), {
-    messages <- capture_messages(expect_invisible(next_step()))
+    messages <- capture_messages(expect_invisible(cruise_control()))
     expect_match(messages, "In R: `roxygen2md::roxygen2md(\"simple\")`", fixed = TRUE)
     expect_match(messages, "R/pkg.R:1: #' \\code{x}", fixed = TRUE)
   })
   with_package(r = c(rep("#' \\code{x}", 51), "NULL"), {
-    expect_message(next_step(), "More lines, see `next_step()$lines`: R/pkg.R (1)", fixed = TRUE)
+    expect_message(cruise_control(), "More lines, see `cruise_control()$lines`: R/pkg.R (1)", fixed = TRUE)
   })
 })
 
-test_that("next_step() finishes without markup, and without roxygen2 comments", {
+test_that("cruise_control() finishes without markup, and without roxygen2 comments", {
   with_package(r = "#' Some `code`\nNULL", {
     step <- get_step()
     expect_true(step$done)
@@ -184,7 +184,7 @@ test_that("next_step() finishes without markup, and without roxygen2 comments", 
   })
 })
 
-test_that("next_step() lists macros without arguments at the end", {
+test_that("cruise_control() lists macros without arguments at the end", {
   with_package(r = c("#' a\\cr", "#' b \\\\cr \\n", "#' \\itemize{", "NULL"), {
     step <- get_step()
     expect_true(step$done)
@@ -193,10 +193,10 @@ test_that("next_step() lists macros without arguments at the end", {
   })
 })
 
-test_that("next_step() stops if git fails", {
+test_that("cruise_control() stops if git fails", {
   with_package({
     writeLines("[broken", ".git/config")
-    expect_error(next_step(), "bad config")
+    expect_error(cruise_control(), "bad config")
   })
 })
 
@@ -212,7 +212,7 @@ test_that("git() returns NULL without a repository or without git", {
   })
 })
 
-test_that("next_step() asks for a first commit", {
+test_that("cruise_control() asks for a first commit", {
   with_package(git = FALSE, {
     skip_if(!nzchar(Sys.which("git")), "git is not installed")
     git("init", "--quiet")
@@ -222,7 +222,7 @@ test_that("next_step() asks for a first commit", {
   })
 })
 
-test_that("the commands of next_step() commit new and deleted files, and nothing else that is staged", {
+test_that("the commands of cruise_control() commit new and deleted files, and nothing else that is staged", {
   skip_on_os("windows")
 
   with_package({
@@ -246,7 +246,7 @@ test_that("the commands of next_step() commit new and deleted files, and nothing
   })
 })
 
-test_that("next_step() skips scopes that DESCRIPTION keeps", {
+test_that("cruise_control() skips scopes that DESCRIPTION keeps", {
   with_package(git = FALSE, r = c("#' \\code{x}", "#' \\link{z}", "NULL"), {
     desc::desc_set("Config/roxygen2md/keep" = "simple")
     step <- get_step()
@@ -260,14 +260,14 @@ test_that("next_step() skips scopes that DESCRIPTION keeps", {
   })
 })
 
-test_that("next_step() does not take an edit by hand for a conversion", {
+test_that("cruise_control() does not take an edit by hand for a conversion", {
   with_package(r = c("#' \\code{x}", "NULL"), {
     brio::write_lines(c("#' Something else", "NULL"), "R/pkg.R")
     expect_match(get_step()$why, "may not come from a conversion", all = FALSE)
   })
 })
 
-test_that("next_step() leaves generated files alone", {
+test_that("cruise_control() leaves generated files alone", {
   with_package({
     rcpp <- c("# Generated by using Rcpp::compileAttributes() -> do not edit by hand", "", "#' \\code{x}", "NULL")
     brio::write_lines(rcpp, "R/RcppExports.R")
@@ -279,7 +279,7 @@ test_that("next_step() leaves generated files alone", {
   })
 })
 
-test_that("next_step() names files that are not UTF-8, after a commit, and does not change them", {
+test_that("cruise_control() names files that are not UTF-8, after a commit, and does not change them", {
   description <- setdiff(package_description("Roxygen: list(markdown = TRUE)"), "Encoding: UTF-8")
   with_package(description = description, {
     step <- get_step()
@@ -297,7 +297,7 @@ test_that("next_step() names files that are not UTF-8, after a commit, and does 
   })
 })
 
-test_that("next_step() explains how to enable Markdown if a field is in the way", {
+test_that("cruise_control() explains how to enable Markdown if a field is in the way", {
   local_mocked_bindings(has_roxygen2_config = function() TRUE)
 
   with_package(description = package_description("Roxygen: list(markdown = FALSE)"), {
@@ -308,7 +308,7 @@ test_that("next_step() explains how to enable Markdown if a field is in the way"
   })
 })
 
-test_that("next_step() asks to document if the version is unknown or in the old field", {
+test_that("cruise_control() asks to document if the version is unknown or in the old field", {
   local_mocked_bindings(installed_roxygen2_version = function() "8.0.0")
 
   for (field in c("RoxygenNote: 7.3.3", "Language: en")) {
@@ -318,14 +318,14 @@ test_that("next_step() asks to document if the version is unknown or in the old 
   }
 })
 
-test_that("next_step() detects a conversion with Windows line endings", {
+test_that("cruise_control() detects a conversion with Windows line endings", {
   with_package(r = c("#' \\code{x}\r", "NULL\r"), {
     convert_package("simple")
     expect_match(get_step()$commands, "Convert simple Rd markup", all = FALSE)
   })
 })
 
-test_that("next_step() detects a conversion that was corrected by hand", {
+test_that("cruise_control() detects a conversion that was corrected by hand", {
   with_package(r = c("#' A \\code{\\link[base]{regex}}", "NULL"), {
     brio::write_lines(c("#' A [`regex`][base::regex]", "NULL"), "R/pkg.R")
     expect_match(get_step()$commands, "Convert Rd links", all = FALSE)
@@ -336,7 +336,7 @@ test_that("next_step() detects a conversion that was corrected by hand", {
   })
 })
 
-test_that("next_step() has a message for changed fields in DESCRIPTION", {
+test_that("cruise_control() has a message for changed fields in DESCRIPTION", {
   description <- setdiff(package_description("Roxygen: list(markdown = TRUE)"), "Encoding: UTF-8")
   with_package(description = description, {
     desc::desc_set("Encoding" = "UTF-8")
@@ -349,7 +349,7 @@ test_that("next_step() has a message for changed fields in DESCRIPTION", {
   })
 })
 
-test_that("next_step() says that the last conversion undoes `keep: simple`", {
+test_that("cruise_control() says that the last conversion undoes `keep: simple`", {
   description <- package_description("Roxygen: list(markdown = TRUE)", "Config/roxygen2md/keep: simple")
   with_package(description = description, r = c("#' \\code{x}", "#' \\link{y}", "NULL"), {
     expect_equal(get_step()$step, "full")
@@ -360,7 +360,7 @@ test_that("next_step() says that the last conversion undoes `keep: simple`", {
   })
 })
 
-test_that("next_step() lists new links with parentheses until their file is staged", {
+test_that("cruise_control() lists new links with parentheses until their file is staged", {
   r <- c("#' [f()]", "#' \\code{\\link{f}}", "NULL")
   with_package(r = r, {
     brio::write_lines(r, "R/two.R")
@@ -382,14 +382,14 @@ test_that("next_step() lists new links with parentheses until their file is stag
   })
 })
 
-test_that("next_step() detects a conversion of lines that are indented with tabs", {
+test_that("cruise_control() detects a conversion of lines that are indented with tabs", {
   with_package(r = c("\t#' \\code{x}", "\tNULL"), {
     convert_package("simple")
     expect_match(get_step()$commands, "Convert simple Rd markup", all = FALSE)
   })
 })
 
-test_that("next_step() detects a recoded file", {
+test_that("cruise_control() detects a recoded file", {
   with_package({
     for (path in c("DESCRIPTION", "R/pkg.R")) {
       good <- c(brio::read_lines(path), if (path == "DESCRIPTION") "Title: \u00e4" else "#' \u00e4 \\code{x}")

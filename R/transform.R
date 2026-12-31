@@ -13,7 +13,7 @@ transform_files <- function(files, scope) {
   ui_todo("Review the changes carefully")
   ui_todo("Commit the changes to version control")
   if (is_agent()) {
-    ui_todo("Call {ui_code('roxygen2md::next_step()')}, it says what to review now and what comes next")
+    ui_todo("Call {ui_code('roxygen2md::cruise_control()')}, it says what to review now and what comes next")
   } else if (scope != "full") {
     ui_todo("Run {ui_code('roxygen2md::roxygen2md()')} with a stricter {ui_code('scope')} argument")
   }

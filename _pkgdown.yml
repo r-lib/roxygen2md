@@ -20,7 +20,7 @@ reference:
   contents:
   - roxygen2md
   - find_rd
-  - next_step
+  - cruise_control
 
 - title: Utilities
   contents:
